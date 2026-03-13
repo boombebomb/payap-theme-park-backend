@@ -29,6 +29,9 @@ lerna-debug.log*
 .env.test
 .env.production
 
+# Temporary files
+/tmp
+
 # Prisma
 /prisma/migrations
 /prisma/*.db
