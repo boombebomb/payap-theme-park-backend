@@ -1,0 +1,136 @@
+@startuml
+skinparam Style strictuml
+skinparam SequenceMessageAlignment center
+
+actor "User" as user
+actor "Staff" as staff
+participant "Next.js Frontend" as front
+participant "NestJS Controller" as ctrl
+box "NestJS Application Tier" #F8F9FA
+    participant "BookingService" as bookSvc
+    participant "PaymentsService" as paySvc
+    participant "TicketsService" as tickSvc
+    participant "RidesService" as rideSvc
+end box
+participant "Prisma (PostgreSQL)" as db
+participant "Omise (Payment Gateway)" as omise
+participant "SMTP Server" as email
+
+== 1. Ticket Booking & Seat Reservation ==
+
+user -> front : Browse & Select Tickets
+front -> ctrl : POST /api/booking\n(visit_date, items, ride_round_id)
+activate ctrl
+
+ctrl -> bookSvc : createBooking(dto)
+activate bookSvc
+
+bookSvc -> rideSvc : reserveSeat(ride_round_id, quantity)
+activate rideSvc
+
+rideSvc -> db : **Raw SQL Update**\nUPDATE ride_rounds SET reserved_seats = reserved_seats + N\nWHERE id = ? AND reserved_seats + N <= capacity
+activate db
+db --> rideSvc : query response (rows affected)
+deactivate db
+
+alt #LightPink If Overbooked (No rows affected)
+    rideSvc --> bookSvc : Throw OverbookingError
+    bookSvc --> ctrl : Catch & Return 400 (Seats Full)
+    ctrl --> front : HTTP 400: "เครื่องเล่นรอบนี้เต็มแล้ว"
+    front --> user : Show "Seats Unavailable" notification
+else #LightGreen Success Reservation
+    rideSvc --> bookSvc : OK
+    deactivate rideSvc
+    
+    bookSvc -> paySvc : generatePromptPay(amount)
+    activate paySvc
+    paySvc -> omise : Request PromptPay Source
+    activate omise
+    omise --> paySvc : PromptPay Data (qr_code_url)
+    deactivate omise
+    paySvc --> bookSvc : qrPromptPay
+    deactivate paySvc
+
+    bookSvc -> db : Create Booking (status: pending)
+    activate db
+    db --> bookSvc : Saved Booking
+    deactivate db
+    
+    bookSvc --> ctrl : Booking Response (qrPromptPay, booking_no)
+    deactivate bookSvc
+    ctrl --> front : HTTP 201: { qrPromptPay, booking_no }
+    deactivate ctrl
+    
+    front --> user : Show PromptPay QR Code
+end
+
+== 2. Payment Webhook Implementation ==
+
+omise -> ctrl : POST /api/payments/webhook\n(transaction_status: success)
+activate ctrl
+
+ctrl -> paySvc : processWebhook(data)
+activate paySvc
+
+paySvc -> db : Get Payment Status
+activate db
+db --> paySvc : Payment Info
+deactivate db
+
+alt #LightPink Duplicate Webhook (Already paid)
+    paySvc -> paySvc : Log & Ignore
+else #LightGreen Process New Payment
+    paySvc -> db : Update Booking status = "paid"
+    activate db
+    db --> paySvc : OK
+    deactivate db
+    
+    paySvc -> tickSvc : generateTicket(booking_id)
+    activate tickSvc
+    tickSvc -> db : Update qr_code_token
+    db --> tickSvc : OK
+    tickSvc --> paySvc : Ticket Ready
+    deactivate tickSvc
+    
+    paySvc -> email : Send E-Ticket (QR Code)
+    activate email
+    email --> user : Email with QR Ticket
+    deactivate email
+end
+
+paySvc --> ctrl : Webhook Handled
+deactivate paySvc
+ctrl --> omise : HTTP 200 OK
+deactivate ctrl
+
+== 3. Ticket Verification (At Park) ==
+
+staff -> front : Scan User QR Ticket
+front -> ctrl : POST /api/tickets/verify\n(token, staff_jwt)
+activate ctrl
+
+ctrl -> tickSvc : verifyAndUse(token)
+activate tickSvc
+
+tickSvc -> db : Find Booking by qr_code_token
+activate db
+db --> tickSvc : Booking Record
+deactivate db
+
+alt #LightPink Ticket Already Used
+    tickSvc --> ctrl : Throw TicketUsedError
+    ctrl --> front : HTTP 400: "ตั๋วนี้ถูกสแกนไปแล้ว"
+    front --> staff : Show "Invalid/Used Ticket" Alert
+else #LightGreen Success Verification
+    tickSvc -> db : Update status = "used"\nCreate ticket_scans record
+    activate db
+    db --> tickSvc : OK
+    deactivate db
+    tickSvc --> ctrl : Verification Success
+    deactivate tickSvc
+    ctrl --> front : HTTP 200: "ตั๋วถูกต้อง ยินดีต้อนรับ"
+    deactivate ctrl
+    front --> staff : Show "Access Granted" green screen
+end
+
+@enduml

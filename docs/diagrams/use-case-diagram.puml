@@ -1,0 +1,54 @@
+@startuml
+left to right direction
+skinparam Style strictuml
+skinparam packageStyle rectangle
+
+actor "Guest / Member" as customer
+actor "Staff / Operator" as staff
+actor "Administrator" as admin
+
+rectangle "Payap Theme Park System" {
+    (UC1: Browse 3D Map) as UC_Browse
+    (UC2: View Ride in AR) as UC_AR
+    (UC3: Authentication\nLogin/OTP/Reset) as UC_Auth
+    (UC4: Manage Booking Cart) as UC_Cart
+    (UC5: Create Ticket Booking) as UC_Booking
+    (UC6: Make Payment\nvia PromptPay) as UC_Payment
+    (UC7: View E-Ticket QR) as UC_Ticket
+    (UC8: Track Order History) as UC_History
+    
+    (UC9: Verify/Scan Ticket) as UC_Verify
+    (UC10: Check Entry Audit Logs) as UC_Audit
+    
+    (UC11: Manage Zones & rides) as UC_Admin_Content
+    (UC12: Manage Ticket Pricing) as UC_Admin_Price
+    (UC13: View Analytics Dashboard) as UC_Admin_Stats
+}
+
+actor "Omise API" as omise <<System>>
+actor "SMTP Server" as smtp <<System>>
+
+customer --> UC_Browse
+customer --> UC_Auth
+customer --> UC_Cart
+customer --> UC_Booking
+customer --> UC_History
+customer --> UC_Ticket
+
+UC_Browse <.. UC_AR : <<extend>>
+UC_Booking ..> UC_Payment : <<include>>
+
+staff --> UC_Auth
+staff --> UC_Verify
+staff --> UC_Audit
+
+admin --> UC_Auth
+admin --> UC_Admin_Content
+admin --> UC_Admin_Price
+admin --> UC_Admin_Stats
+
+UC_Auth ..> smtp : <<use>>
+UC_Payment ..> omise : <<use>>
+UC_Booking ..> smtp : <<use>> (E-Ticket)
+
+@enduml

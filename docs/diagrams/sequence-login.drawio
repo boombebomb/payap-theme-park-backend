@@ -1,0 +1,50 @@
+<mxfile host="Electron" modified="2024-03-12T00:00:00.000Z" agent="5.0" version="21.0.0" type="device">
+  <diagram id="diagram_1" name="sequence-login.mmd">
+    <mxGraphModel dx="1000" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="sequenceDiagram
+    actor User
+    participant FE as Next.js Frontend
+    participant Ctrl as AuthController
+    participant Service as AuthService
+    participant DB as Prisma (PostgreSQL)
+    participant SMTP as Nodemailer (SMTP)
+
+    %% Flow: Request OTP (Forgot Password)
+    User-&gt;&gt;FE: Click &quot;Forgot Password&quot; &amp; enter email
+    FE-&gt;&gt;Ctrl: POST /api/auth/forgot-password {email}
+    Ctrl-&gt;&gt;Service: generateOTP(email)
+    Service-&gt;&gt;DB: Create otp_record (hash, ref, expiry 5m, attempts=0)
+    Service-&gt;&gt;SMTP: Send OTP Email
+    SMTP--&gt;&gt;User: Receive Email with OTP &amp; Ref
+    Ctrl--&gt;&gt;FE: 200 OK {otpRef, expiresIn}
+
+    %% Flow: Verify OTP &amp; Login
+    User-&gt;&gt;FE: Enter OTP Code
+    FE-&gt;&gt;Ctrl: POST /api/auth/verify-otp {email, otpCode, otpRef}
+    Ctrl-&gt;&gt;Service: verifyOTP(email, otpCode, otpRef)
+    Service-&gt;&gt;DB: findUnique(otpRef)
+
+    alt OTP Expired or attempts &gt;= 5
+        Service--&gt;&gt;Ctrl: BadRequest (Expired / Locked)
+        Ctrl--&gt;&gt;FE: 400 Bad Request
+    else Invalid OTP Code
+        Service-&gt;&gt;DB: Update attempts = attempts + 1
+        Service--&gt;&gt;Ctrl: BadRequest (Invalid OTP)
+        Ctrl--&gt;&gt;FE: 400 Bad Request
+    else Valid OTP
+        Service--&gt;&gt;Ctrl: Return userId
+        Ctrl-&gt;&gt;Service: loginWithToken(userId, role)
+        Service--&gt;&gt;Ctrl: return { access_token } (Expires: 30m)
+        Ctrl--&gt;&gt;FE: 200 OK { token, user_data }
+        FE--&gt;&gt;User: Logged In / Ready to Reset Password
+    end
+" style="shadow=0;dashed=0;align=center;verticalAlign=middle;labelBackgroundColor=none;fillColor=none;strokeColor=none;shape=mxgraph.mermaid.mermaid;userStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="800" height="600" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

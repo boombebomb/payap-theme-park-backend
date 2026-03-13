@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # === Database (PostgreSQL) ===
+  database:
+    image: postgres:15-alpine
+    container_name: payap-postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: payap_park_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Mount migration files + init script สำหรับ auto-run ตอน start
+      - ./supabase/migrations:/docker-entrypoint-initdb.d/migrations:ro
+      - ./supabase/init-db.sh:/docker-entrypoint-initdb.d/00-init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d payap_park_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # === NestJS API Backend (REST :3000) ===
+  nestjs-api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: payap-nestjs-api
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      DATABASE_URL: postgres://admin:password123@database:5432/payap_park_db?sslmode=disable
+      JWT_SECRET: payappark-jwt-secret-dev-only
+    depends_on:
+      database:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

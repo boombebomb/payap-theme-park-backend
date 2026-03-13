@@ -1,0 +1,197 @@
+classDiagram
+    %% ==========================================
+    %% 1. Domain Model + Relations (Prisma Models)
+    %% Describes database tables and relationships
+    %% ==========================================
+
+    class User {
+        +UUID id
+        +String email
+        +String encrypted_password
+        +String role
+        +String status
+    }
+
+    class Profile {
+        +UUID id
+        +String first_name
+        +String last_name
+    }
+
+    class OtpRecord {
+        +UUID id
+        +UUID user_id
+        +String otp_ref
+        +String otp_hash
+        +Int attempts
+        +DateTime expires_at
+    }
+
+    class Zone {
+        +UUID id
+        +String name
+        +String status
+    }
+
+    class Ride {
+        +UUID id
+        +UUID zone_id
+        +String name
+        +String status
+    }
+
+    class RideRound {
+        +UUID id
+        +UUID ride_id
+        +DateTime start_time
+        +Int reserved_seats
+        +String status
+    }
+
+    class TicketType {
+        +UUID id
+        +String name
+        +Decimal price
+    }
+
+    class Booking {
+        +UUID id
+        +UUID user_id
+        +String booking_no
+        +Decimal total_amount
+        +String status
+        +String qr_code_token
+        +String qrPromptPay(DTO)
+    }
+
+    class BookingItem {
+        +UUID id
+        +UUID booking_id
+        +UUID ticket_type_id
+        +Int quantity
+        +Decimal unit_price
+    }
+
+    class Payment {
+        +UUID id
+        +UUID booking_id
+        +String transaction_id
+        +Decimal amount
+        +String status
+    }
+
+    class TicketScan {
+        +UUID id
+        +UUID booking_id
+        +UUID staff_id
+        +String result
+        +DateTime scanned_at
+    }
+
+    class RideReservation {
+        +UUID id
+        +UUID booking_id
+        +UUID ride_round_id
+        +Int seats
+        +String status
+    }
+
+    User "1" --> "1" Profile : has
+    User "1" --> "*" Booking : creates
+    User "1" --> "*" OtpRecord : requests
+    User "1" --> "*" TicketScan : processed by
+    
+    Zone "1" --> "*" Ride : contains
+    Ride "1" --> "*" RideRound : schedules
+    
+    Booking "1" --> "1..*" BookingItem : includes
+    BookingItem "*" --> "1" TicketType : describes
+    
+    Booking "1" --> "*" Payment : pays for
+    Booking "1" --> "*" RideReservation : reserves
+    Booking "1" --> "*" TicketScan : is verified by
+    
+    RideRound "1" --> "*" RideReservation : allocated to
+
+    %% ==========================================
+    %% 2. Module/Service Class Relationships 
+    %% Application Layer (NestJS Modular Monolith)
+    %% ==========================================
+
+    class MapModel_React {
+        <<Frontend Component>>
+        +useGLTF("/glb/map.glb")
+        +onZoneClick(zone)
+    }
+
+    class ZoneModal_React {
+        <<Frontend Component>>
+        +ARViewer element
+    }
+
+    class PrismaService {
+        <<Shared Layer>>
+        +$transaction()
+        +$queryRaw()
+    }
+
+    class BookingController {
+        +createBooking()
+    }
+
+    class BookingService {
+        +reserveSeat()
+        +createBooking()
+    }
+
+    class PaymentsController {
+        +webhookHandler()
+    }
+
+    class PaymentsService {
+        +generatePromptPay()
+        +processWebhook()
+    }
+
+    class TicketsController {
+        +verifyTicket()
+    }
+
+    class TicketsService {
+        +validateToken()
+        +recordTicketScan()
+    }
+
+    class AuthService {
+        +login()
+    }
+
+    class UsersService {
+        +findOneByEmail()
+        +create()
+    }
+
+    class RidesService {
+        +checkAvailability()
+    }
+
+    %% Service Dependencies
+    BookingController --> BookingService : HTTP Request
+    PaymentsController --> PaymentsService : Webhook
+    TicketsController --> TicketsService : Scan
+    
+    BookingService ..> RidesService : Check availability
+    BookingService ..> PaymentsService : Request QR PromtPay
+    PaymentsService ..> TicketsService : Trigger after webhook
+    
+    %% Prisma Dependencies
+    BookingService --> PrismaService : Database Op
+    PaymentsService --> PrismaService : Database Op
+    TicketsService --> PrismaService : Database Op
+    AuthService --> PrismaService : Database Op
+    UsersService --> PrismaService : Database Op
+    RidesService --> PrismaService : Database Op
+
+    %% Frontend to Backend UI Connections
+    MapModel_React ..> ZoneModal_React : Set selectedZone state
+    ZoneModal_React ..> BookingController : POST /api/booking

@@ -1,0 +1,37 @@
+sequenceDiagram
+    actor User
+    participant FE as Next.js Frontend
+    participant Ctrl as AuthController
+    participant Service as AuthService
+    participant DB as Prisma (PostgreSQL)
+    participant SMTP as Nodemailer (SMTP)
+
+    %% Flow: Request OTP (Forgot Password)
+    User->>FE: Click "Forgot Password" & enter email
+    FE->>Ctrl: POST /api/auth/forgot-password {email}
+    Ctrl->>Service: generateOTP(email)
+    Service->>DB: Create otp_record (hash, ref, expiry 5m, attempts=0)
+    Service->>SMTP: Send OTP Email
+    SMTP-->>User: Receive Email with OTP & Ref
+    Ctrl-->>FE: 200 OK {otpRef, expiresIn}
+
+    %% Flow: Verify OTP & Login
+    User->>FE: Enter OTP Code
+    FE->>Ctrl: POST /api/auth/verify-otp {email, otpCode, otpRef}
+    Ctrl->>Service: verifyOTP(email, otpCode, otpRef)
+    Service->>DB: findUnique(otpRef)
+
+    alt OTP Expired or attempts >= 5
+        Service-->>Ctrl: BadRequest (Expired / Locked)
+        Ctrl-->>FE: 400 Bad Request
+    else Invalid OTP Code
+        Service->>DB: Update attempts = attempts + 1
+        Service-->>Ctrl: BadRequest (Invalid OTP)
+        Ctrl-->>FE: 400 Bad Request
+    else Valid OTP
+        Service-->>Ctrl: Return userId
+        Ctrl->>Service: loginWithToken(userId, role)
+        Service-->>Ctrl: return { access_token } (Expires: 30m)
+        Ctrl-->>FE: 200 OK { token, user_data }
+        FE-->>User: Logged In / Ready to Reset Password
+    end

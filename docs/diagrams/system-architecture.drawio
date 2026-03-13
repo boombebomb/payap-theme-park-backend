@@ -1,0 +1,84 @@
+<mxfile host="65bd71144e">
+    <diagram id="system_arch" name="System Architecture">
+        <mxGraphModel dx="1112" dy="643" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="client_group" value="Client Layer" style="swimlane;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="60" width="200" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="nextjs" value="Next.js Frontend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" parent="client_group" vertex="1">
+                    <mxGeometry x="40" y="70" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="server_group" value="Backend Layer (NestJS Modular Monolith)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" parent="1" vertex="1">
+                    <mxGeometry x="320" y="40" width="360" height="360" as="geometry"/>
+                </mxCell>
+                <mxCell id="nestjs" value="NestJS Framework" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1" parent="server_group" vertex="1">
+                    <mxGeometry x="40" y="40" width="240" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="auth_mod" value="Auth" style="rounded=0;whiteSpace=wrap;html=1;" parent="server_group" vertex="1">
+                    <mxGeometry x="160" y="210" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="users_mod" value="Users" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="server_group">
+                    <mxGeometry x="125" y="100" width="70" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="admin_mod" value="Admin" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="server_group">
+                    <mxGeometry x="210" y="100" width="70" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="booking_mod" value="Booking" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffd966;strokeColor=#d6b656;" parent="server_group" vertex="1">
+                    <mxGeometry x="40" y="155" width="70" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="payments_mod" value="Payments" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="server_group">
+                    <mxGeometry x="42" y="210" width="110" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="tickets_mod" value="Tickets" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="server_group">
+                    <mxGeometry x="210" y="155" width="70" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="rides_mod" value="Rides" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="server_group">
+                    <mxGeometry x="125" y="155" width="75" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="zones_mod" value="Zones" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="server_group">
+                    <mxGeometry x="35" y="100" width="80" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="prisma" value="Prisma ORM" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fillColor=#fff2cc;strokeColor=#d6b656;" parent="server_group" vertex="1">
+                    <mxGeometry x="100" y="300" width="240" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="internal_bus" value="Event Bus / Internal Calls" style="endArrow=classic;startArrow=classic;html=1;dashed=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="server_group" source="auth_mod" target="prisma">
+                    <mxGeometry x="0.0752" y="15" width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="100" y="280" as="sourcePoint"/>
+                        <mxPoint x="150" y="230" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="db_layer" value="PostgreSQL&amp;nbsp;" style="shape=mxgraph.flowchart.database;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" parent="1" vertex="1">
+                    <mxGeometry x="720" y="260" width="100" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="omise" value="Omise API" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" parent="1" vertex="1">
+                    <mxGeometry x="150" y="370" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="smtp" value="SMTP (Email Service)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" parent="1" vertex="1">
+                    <mxGeometry x="336" y="470" width="150" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge1" value="REST API" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=2" parent="1" source="nextjs" target="nestjs" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=2" parent="1" source="prisma" target="db_layer" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="680" y="230" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge3" value="Charge / Webhook" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="payments_mod" target="omise" edge="1">
+                    <mxGeometry x="0.6923" y="20" relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="210" y="270"/>
+                        </Array>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge4" value="Tickets / OTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="server_group" target="smtp" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

@@ -1,0 +1,42 @@
+sequenceDiagram
+    actor User
+    participant FE as Next.js Frontend
+    participant Ctrl as BookingController
+    participant Service as BookingService
+    participant PService as PaymentsService
+    participant DB as Prisma (PostgreSQL)
+    participant Omise as Omise API
+    participant PCtrl as PaymentsController
+    participant TService as TicketsService
+    participant SMTP as Nodemailer (SMTP)
+
+    User->>FE: Select Date, Tickets, Rounds
+    FE->>Ctrl: POST /api/booking {items, visitDate, rideRoundId}
+    Ctrl->>Service: createBooking(...)
+    Service->>DB: Atomic Update reserved_seats (Guard)
+    Service->>DB: Create Booking & Items & Reservations
+    Service-->>Ctrl: return booking
+    Ctrl->>PService: generatePromptPay(bookingId)
+    PService->>Omise: Create Source & Charge (PromptPay)
+    Omise-->>PService: return charge
+    PService-->>Ctrl: paymentData
+    Ctrl-->>FE: 200 OK { booking, qrPromptPay }
+    FE-->>User: Display QR Code
+
+    Note over User, Omise: User scans QR and pays on Banking App
+
+    Omise->>PCtrl: POST /api/payments/webhook
+    PCtrl->>PCtrl: Verify HMAC-SHA256 Signature
+    alt Invalid Signature
+        PCtrl-->>Omise: 400 Bad Request
+    else Valid Signature
+        PCtrl->>PService: processWebhook(payload)
+        PService->>DB: Check booking status (Idempotency)
+        PService->>DB: Create Payment & Update Booking status=paid
+        PService->>TService: generateTicket(bookingId)
+        TService->>TService: sign JWT (sub=bookingId, exp=1d)
+        TService->>DB: Update Booking (qr_code_token = JWT)
+        TService->>SMTP: Send E-Ticket via Email
+        PService-->>PCtrl: success
+        PCtrl-->>Omise: 200 OK
+    end

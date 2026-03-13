@@ -1,0 +1,69 @@
+<mxfile host="Electron" modified="2024-03-12T00:00:00.000Z" agent="5.0" version="21.0.0" type="device">
+  <diagram id="diagram_1" name="use-case-diagram.mmd">
+    <mxGraphModel dx="1000" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="flowchart LR
+    %% Actors
+    Guest([Guest])
+    Member([Member])
+    Staff([Staff])
+    Admin([Admin])
+    OmiseAPI([Omise API])
+    Email([SMTP Email])
+
+    %% Guest &amp; Member Cases
+    subgraph Payap Theme Park System
+        UC1(Register / Login Email+Password)
+        UC2(Request / Verify OTP)
+        UC3(Browse Zones/Rides/3D Map)
+        UC4(Create Booking: Date/Tickets/Rounds)
+        UC5(Pay with PromptPay QR)
+        UC6(View E-Ticket QR Token)
+        
+        %% Payment &amp; Background Cases
+        UC7(Confirm Payment Webhook)
+        
+        %% Staff Cases
+        UC8(Verify/Scan Ticket)
+        
+        %% Admin Cases
+        UC9(Manage Zones/Rides/Types/Rounds)
+        UC10(View Dashboard Stats)
+    end
+
+    %% Guest Relations
+    Guest --&gt; UC1
+    Guest --&gt; UC3
+    Guest --&gt; UC4
+
+    %% Member Relations (inherits Guest logically)
+    Member --&gt; UC1
+    Member --&gt; UC2
+    Member --&gt; UC3
+    Member --&gt; UC4
+    Member --&gt; UC5
+    Member --&gt; UC6
+
+    %% Staff Relations
+    Staff --&gt; UC1
+    Staff --&gt; UC8
+
+    %% Admin Relations
+    Admin --&gt; UC1
+    Admin --&gt; UC9
+    Admin --&gt; UC10
+
+    %% External Relations
+    UC2 -.-&gt;|Sends OTP Mail| Email
+    UC4 -.-&gt;|Generates QR| OmiseAPI
+    OmiseAPI -.-&gt;|Calls Webhook| UC7
+    UC7 -.-&gt;|Sends E-Ticket Mail| Email
+" style="shadow=0;dashed=0;align=center;verticalAlign=middle;labelBackgroundColor=none;fillColor=none;strokeColor=none;shape=mxgraph.mermaid.mermaid;userStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="800" height="600" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

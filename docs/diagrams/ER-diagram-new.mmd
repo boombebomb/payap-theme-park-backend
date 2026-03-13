@@ -1,0 +1,120 @@
+erDiagram
+    USERS ||--|| PROFILES : "has"
+    USERS ||--o{ BOOKINGS : "makes"
+    USERS ||--o{ OTP_RECORDS : "receives"
+    USERS ||--o{ TICKET_SCANS : "scans (as staff)"
+    
+    ZONES ||--o{ RIDES : "contains"
+    RIDES ||--o{ RIDE_ROUNDS : "has"
+    
+    BOOKINGS ||--o{ BOOKING_ITEMS : "contains"
+    BOOKINGS ||--o{ PAYMENTS : "has"
+    BOOKINGS ||--o{ RIDE_RESERVATIONS : "has"
+    BOOKINGS ||--o{ TICKET_SCANS : "scanned"
+    
+    TICKET_TYPES ||--o{ BOOKING_ITEMS : "defined for"
+    RIDE_ROUNDS ||--o{ RIDE_RESERVATIONS : "reserved for"
+
+    USERS {
+        uuid id PK
+        string email UK
+        string encrypted_password
+        string role "member | admin | staff"
+        string status "active | suspended"
+        datetime created_at
+    }
+
+    PROFILES {
+        uuid id PK, FK
+        string first_name
+        string last_name
+        string phone_number
+    }
+
+    ZONES {
+        uuid id PK
+        string name
+        string description
+        string status "open | suspended"
+        decimal price
+        string open_time
+        string close_time
+        string color
+    }
+
+    RIDES {
+        uuid id PK
+        uuid zone_id FK
+        string name
+        int capacity_per_round
+        string duration
+        string status "active | suspended"
+    }
+
+    RIDE_ROUNDS {
+        uuid id PK
+        uuid ride_id FK
+        datetime start_time
+        datetime end_time
+        int reserved_seats
+        string status "scheduled | completed"
+    }
+
+    BOOKINGS {
+        uuid id PK
+        uuid user_id FK
+        string booking_no UK
+        decimal total_amount
+        string status "pending_payment | paid | used | cancelled"
+        date visit_date
+        string qr_code_token
+    }
+
+    BOOKING_ITEMS {
+        uuid id PK
+        uuid booking_id FK
+        uuid ticket_type_id FK
+        int quantity
+        decimal unit_price
+    }
+
+    RIDE_RESERVATIONS {
+        uuid id PK
+        uuid booking_id FK
+        uuid ride_round_id FK
+        int seats
+    }
+
+    PAYMENTS {
+        uuid id PK
+        uuid booking_id FK
+        string transaction_id UK
+        decimal amount
+        string status "success | failed"
+    }
+
+    OTP_RECORDS {
+        uuid id PK
+        uuid user_id FK
+        string email
+        string otp_hash
+        string otp_ref UK
+        int attempts
+        datetime expires_at
+    }
+
+    TICKET_TYPES {
+        uuid id PK
+        string name
+        decimal price
+        int min_age
+        int max_age
+    }
+
+    TICKET_SCANS {
+        uuid id PK
+        uuid booking_id FK
+        uuid staff_id FK
+        string result "valid | invalid | already_used"
+        datetime scanned_at
+    }

@@ -1,0 +1,32 @@
+sequenceDiagram
+    actor Staff as Staff (Scanner App)
+    participant FE as Frontend UI
+    participant Ctrl as TicketsController
+    participant Service as TicketsService
+    participant DB as Prisma (PostgreSQL)
+
+    Staff->>FE: Scan QR Code (JWT)
+    FE->>Ctrl: POST /api/tickets/verify {qrToken}
+    Ctrl->>Service: verifyTicket(qrToken, staffId)
+    Service->>Service: Verify JWT Signature & Expiry
+
+    alt Invalid or Expired JWT
+        Service-->>Ctrl: { valid: false, reason }
+        Ctrl-->>FE: Ticket Invalid
+    else Valid JWT
+        Service->>DB: findUnique Booking (id=jwt.sub)
+        alt Booking status == 'used'
+            Service->>DB: Create TicketScan (result='already_used')
+            Service-->>Ctrl: { valid: false, reason: 'Already used' }
+            Ctrl-->>FE: Ticket Already Used
+        else Visit Date != Today
+            Service->>DB: Create TicketScan (result='wrong_date')
+            Service-->>Ctrl: { valid: false, reason: 'Wrong date' }
+            Ctrl-->>FE: Invalid Date
+        else Valid & Active
+            Service->>DB: Update Booking (status='used')
+            Service->>DB: Create TicketScan (result='valid')
+            Service-->>Ctrl: { valid: true, booking_no, guestName }
+            Ctrl-->>FE: "Scan Successful! Access Granted"
+        end
+    end

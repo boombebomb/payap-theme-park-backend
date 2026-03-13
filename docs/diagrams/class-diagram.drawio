@@ -1,0 +1,117 @@
+<mxfile host="Electron" modified="2024-03-12T00:00:00.000Z" agent="5.0" version="21.0.0" type="device">
+  <diagram id="diagram_1" name="class-diagram.mmd">
+    <mxGraphModel dx="1000" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="classDiagram
+    %% NestJS Components
+    class AuthController
+    class AuthService
+    class BookingController
+    class BookingService
+    class PaymentsController
+    class PaymentsService
+    class TicketsController
+    class TicketsService
+    class PrismaService
+
+    %% Domain Models (PostgreSQL: public schema)
+    class User {
+        +UUID id
+        +String email
+        +String encrypted_password
+        +String role
+        +String status
+    }
+    
+    class Profile {
+        +String first_name
+        +String last_name
+        +String phone_number
+    }
+
+    class Zone {
+        +UUID id
+        +String name
+        +String status
+        +Decimal price
+    }
+
+    class Ride {
+        +UUID id
+        +String name
+        +Int capacity_per_round
+    }
+
+    class RideRound {
+        +UUID id
+        +DateTime start_time
+        +Int reserved_seats
+    }
+
+    class Booking {
+        +UUID id
+        +String booking_no
+        +Decimal total_amount
+        +String status
+        +Date visit_date
+        +String qr_code_token
+    }
+
+    class BookingItem {
+        +Int quantity
+        +Decimal unit_price
+    }
+
+    class RideReservation {
+        +Int seats
+    }
+
+    class Payment {
+        +String transaction_id
+        +Decimal amount
+        +String status
+    }
+
+    class OtpRecord {
+        +String otp_ref
+        +String otp_hash
+        +Int attempts
+        +DateTime expires_at
+    }
+
+    class TicketScan {
+        +DateTime scanned_at
+        +String result
+    }
+
+    %% Dependencies
+    AuthController --&gt; AuthService
+    BookingController --&gt; BookingService
+    PaymentsController --&gt; PaymentsService
+    TicketsController --&gt; TicketsService
+
+    AuthService --&gt; PrismaService
+    BookingService --&gt; PrismaService
+    PaymentsService --&gt; PrismaService
+    TicketsService --&gt; PrismaService
+
+    %% DB Relationships
+    User &quot;1&quot; -- &quot;0..1&quot; Profile
+    User &quot;1&quot; -- &quot;*&quot; Booking
+    User &quot;1&quot; -- &quot;*&quot; OtpRecord
+    Zone &quot;1&quot; -- &quot;*&quot; Ride
+    Ride &quot;1&quot; -- &quot;*&quot; RideRound
+    Booking &quot;1&quot; -- &quot;*&quot; BookingItem
+    Booking &quot;1&quot; -- &quot;*&quot; RideReservation
+    Booking &quot;1&quot; -- &quot;*&quot; Payment
+    Booking &quot;1&quot; -- &quot;*&quot; TicketScan
+    RideRound &quot;1&quot; -- &quot;*&quot; RideReservation
+" style="shadow=0;dashed=0;align=center;verticalAlign=middle;labelBackgroundColor=none;fillColor=none;strokeColor=none;shape=mxgraph.mermaid.mermaid;userStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="800" height="600" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

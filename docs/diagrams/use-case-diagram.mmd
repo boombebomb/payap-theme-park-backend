@@ -1,0 +1,56 @@
+flowchart LR
+    %% Actors
+    Guest([Guest])
+    Member([Member])
+    Staff([Staff])
+    Admin([Admin])
+    OmiseAPI([Omise API])
+    Email([SMTP Email])
+
+    %% Guest & Member Cases
+    subgraph Payap Theme Park System
+        UC1(Register / Login Email+Password)
+        UC2(Request / Verify OTP)
+        UC3(Browse Zones/Rides/3D Map)
+        UC4(Create Booking: Date/Tickets/Rounds)
+        UC5(Pay with PromptPay QR)
+        UC6(View E-Ticket QR Token)
+        
+        %% Payment & Background Cases
+        UC7(Confirm Payment Webhook)
+        
+        %% Staff Cases
+        UC8(Verify/Scan Ticket)
+        
+        %% Admin Cases
+        UC9(Manage Zones/Rides/Types/Rounds)
+        UC10(View Dashboard Stats)
+    end
+
+    %% Guest Relations
+    Guest --> UC1
+    Guest --> UC3
+    Guest --> UC4
+
+    %% Member Relations (inherits Guest logically)
+    Member --> UC1
+    Member --> UC2
+    Member --> UC3
+    Member --> UC4
+    Member --> UC5
+    Member --> UC6
+
+    %% Staff Relations
+    Staff --> UC1
+    Staff --> UC8
+
+    %% Admin Relations
+    Admin --> UC1
+    Admin --> UC9
+    Admin --> UC10
+
+    %% External Relations
+    UC2 -.->|Sends OTP Mail| Email
+    UC4 -.->|Generates QR| OmiseAPI
+    OmiseAPI -.->|Calls Webhook| UC7
+    UC7 -.->|Sends E-Ticket Mail| Email

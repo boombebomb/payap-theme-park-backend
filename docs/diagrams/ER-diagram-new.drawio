@@ -1,0 +1,133 @@
+<mxfile host="Electron" modified="2024-03-12T00:00:00.000Z" agent="5.0" version="21.0.0" type="device">
+  <diagram id="diagram_1" name="ER-diagram-new.mmd">
+    <mxGraphModel dx="1000" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="erDiagram
+    USERS ||--|| PROFILES : &quot;has&quot;
+    USERS ||--o{ BOOKINGS : &quot;makes&quot;
+    USERS ||--o{ OTP_RECORDS : &quot;receives&quot;
+    USERS ||--o{ TICKET_SCANS : &quot;scans (as staff)&quot;
+    
+    ZONES ||--o{ RIDES : &quot;contains&quot;
+    RIDES ||--o{ RIDE_ROUNDS : &quot;has&quot;
+    
+    BOOKINGS ||--o{ BOOKING_ITEMS : &quot;contains&quot;
+    BOOKINGS ||--o{ PAYMENTS : &quot;has&quot;
+    BOOKINGS ||--o{ RIDE_RESERVATIONS : &quot;has&quot;
+    BOOKINGS ||--o{ TICKET_SCANS : &quot;scanned&quot;
+    
+    TICKET_TYPES ||--o{ BOOKING_ITEMS : &quot;defined for&quot;
+    RIDE_ROUNDS ||--o{ RIDE_RESERVATIONS : &quot;reserved for&quot;
+
+    USERS {
+        uuid id PK
+        string email UK
+        string encrypted_password
+        string role &quot;member | admin | staff&quot;
+        string status &quot;active | suspended&quot;
+        datetime created_at
+    }
+
+    PROFILES {
+        uuid id PK, FK
+        string first_name
+        string last_name
+        string phone_number
+    }
+
+    ZONES {
+        uuid id PK
+        string name
+        string description
+        string status &quot;open | suspended&quot;
+        decimal price
+        string open_time
+        string close_time
+        string color
+    }
+
+    RIDES {
+        uuid id PK
+        uuid zone_id FK
+        string name
+        int capacity_per_round
+        string duration
+        string status &quot;active | suspended&quot;
+    }
+
+    RIDE_ROUNDS {
+        uuid id PK
+        uuid ride_id FK
+        datetime start_time
+        datetime end_time
+        int reserved_seats
+        string status &quot;scheduled | completed&quot;
+    }
+
+    BOOKINGS {
+        uuid id PK
+        uuid user_id FK
+        string booking_no UK
+        decimal total_amount
+        string status &quot;pending_payment | paid | used | cancelled&quot;
+        date visit_date
+        string qr_code_token
+    }
+
+    BOOKING_ITEMS {
+        uuid id PK
+        uuid booking_id FK
+        uuid ticket_type_id FK
+        int quantity
+        decimal unit_price
+    }
+
+    RIDE_RESERVATIONS {
+        uuid id PK
+        uuid booking_id FK
+        uuid ride_round_id FK
+        int seats
+    }
+
+    PAYMENTS {
+        uuid id PK
+        uuid booking_id FK
+        string transaction_id UK
+        decimal amount
+        string status &quot;success | failed&quot;
+    }
+
+    OTP_RECORDS {
+        uuid id PK
+        uuid user_id FK
+        string email
+        string otp_hash
+        string otp_ref UK
+        int attempts
+        datetime expires_at
+    }
+
+    TICKET_TYPES {
+        uuid id PK
+        string name
+        decimal price
+        int min_age
+        int max_age
+    }
+
+    TICKET_SCANS {
+        uuid id PK
+        uuid booking_id FK
+        uuid staff_id FK
+        string result &quot;valid | invalid | already_used&quot;
+        datetime scanned_at
+    }
+" style="shadow=0;dashed=0;align=center;verticalAlign=middle;labelBackgroundColor=none;fillColor=none;strokeColor=none;shape=mxgraph.mermaid.mermaid;userStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="800" height="600" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

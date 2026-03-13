@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx prisma generate:*)",
+      "Read(//home/boomer/payap-themepark-frontend/src/types/**)"
+    ]
+  },
+  "allowedCommands": [
+    "generate-prp",
+    "execute-prp"
+  ],
+  "customInstructions": "Always read CLAUDE.md for project-specific rules and conventions."
+}
