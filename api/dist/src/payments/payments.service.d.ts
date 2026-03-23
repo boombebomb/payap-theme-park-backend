@@ -30,4 +30,23 @@ export declare class PaymentsService {
         transaction_id: string;
         amount: import("@prisma/client/runtime/library").Decimal;
     }[]>;
+    verifyCharge(chargeId: string): Promise<{
+        status: string;
+        chargeId: string;
+        bookingId?: undefined;
+        amount?: undefined;
+        currency?: undefined;
+    } | {
+        status: string | null;
+        chargeId: string;
+        bookingId: string;
+        amount?: undefined;
+        currency?: undefined;
+    } | {
+        status: any;
+        chargeId: any;
+        amount: number;
+        currency: any;
+        bookingId?: undefined;
+    }>;
 }

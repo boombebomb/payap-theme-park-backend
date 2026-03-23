@@ -134,4 +134,31 @@ export class PaymentsService {
             orderBy: { created_at: 'desc' },
         });
     }
+
+    /**
+     * Verify charge status from Omise (ตรวจสอบสถานะการชำระเงิน)
+     */
+    async verifyCharge(chargeId: string) {
+        if (!this.omiseClient) {
+            // Fallback: ค้นหาจาก DB โดยตรง
+            const payment = await this.prisma.payment.findFirst({
+                where: { transaction_id: chargeId },
+                include: { booking: true },
+            });
+            if (!payment) return { status: 'not_found', chargeId };
+            return { status: payment.status, chargeId, bookingId: payment.booking_id };
+        }
+        try {
+            const charge = await this.omiseClient.charges.retrieve(chargeId);
+            return {
+                status: charge.status,
+                chargeId: charge.id,
+                amount: charge.amount / 100,
+                currency: charge.currency,
+            };
+        } catch (error) {
+            console.error('[PaymentsService] Omise verifyCharge error:', error);
+            return { status: 'error', chargeId };
+        }
+    }
 }

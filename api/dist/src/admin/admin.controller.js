@@ -28,6 +28,9 @@ let AdminController = class AdminController {
     getRecentBookings(limit) {
         return this.adminService.getRecentBookings(limit || 5);
     }
+    getAllBookings() {
+        return this.adminService.getAllBookings();
+    }
 };
 exports.AdminController = AdminController;
 __decorate([
@@ -43,6 +46,12 @@ __decorate([
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", void 0)
 ], AdminController.prototype, "getRecentBookings", null);
+__decorate([
+    (0, common_1.Get)('bookings'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], AdminController.prototype, "getAllBookings", null);
 exports.AdminController = AdminController = __decorate([
     (0, common_1.Controller)('admin'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, role_guard_1.RolesGuard),

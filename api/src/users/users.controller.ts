@@ -8,6 +8,29 @@ export class UsersController {
     constructor(private readonly usersService: UsersService) { }
 
     /**
+     * Get user profile (self - via JWT)
+     * ต้องอยู่ก่อน :id routes ไม่งั้น NestJS จะ match 'profile' เป็น :id
+     */
+    @Get('profile')
+    @UseGuards(JwtAuthGuard)
+    async getProfile(@Request() req: any) {
+        const userId = req.user.sub || req.user.id;
+        return this.usersService.findUserById(userId);
+    }
+
+    /**
+     * Update user profile (self - via JWT)
+     * ต้องอยู่ก่อน :id routes
+     */
+    @Put('profile')
+    @UseGuards(JwtAuthGuard)
+    async updateProfile(@Request() req: any, @Body() data: any) {
+        const userId = req.user.sub || req.user.id;
+        const { role, status, email, ...allowedData } = data;
+        return this.usersService.update(userId, allowedData);
+    }
+
+    /**
      * List all users (Admin only)
      */
     @Get()
@@ -15,14 +38,6 @@ export class UsersController {
     @Roles(UserRole.ADMIN)
     async findAll() {
         return this.usersService.findAll();
-    }
-
-    /**
-     * Get user by ID
-     */
-    @Get(':id')
-    async findOne(@Param('id') id: string) {
-        return this.usersService.findUserById(id);
     }
 
     /**
@@ -36,7 +51,27 @@ export class UsersController {
     }
 
     /**
-     * Update user (Admin only)
+     * Toggle user status (Admin only)
+     */
+    @Post(':id/toggle-status')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(UserRole.ADMIN)
+    async toggleStatus(@Param('id') id: string) {
+        return this.usersService.toggleStatus(id);
+    }
+
+    /**
+     * Get user by ID (Admin only)
+     */
+    @Get(':id')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(UserRole.ADMIN)
+    async findOne(@Param('id') id: string) {
+        return this.usersService.findUserById(id);
+    }
+
+    /**
+     * Update user by ID (Admin only)
      */
     @Put(':id')
     @UseGuards(JwtAuthGuard, RolesGuard)
@@ -53,37 +88,5 @@ export class UsersController {
     @Roles(UserRole.ADMIN)
     async remove(@Param('id') id: string) {
         return this.usersService.remove(id);
-    }
-
-    /**
-     * Toggle user active/suspended status (Admin only)
-     */
-    @Post(':id/toggle-status')
-    @UseGuards(JwtAuthGuard, RolesGuard)
-    @Roles(UserRole.ADMIN)
-    async toggleStatus(@Param('id') id: string) {
-        return this.usersService.toggleStatus(id);
-    }
-
-    /**
-     * Get user profile (self - via JWT)
-     */
-    @Get('profile')
-    @UseGuards(JwtAuthGuard)
-    async getProfile(@Request() req: any) {
-        const userId = req.user.sub || req.user.id;
-        return this.usersService.findUserById(userId);
-    }
-
-    /**
-     * Update user profile (self - via JWT)
-     */
-    @Put('profile')
-    @UseGuards(JwtAuthGuard)
-    async updateProfile(@Request() req: any, @Body() data: any) {
-        const userId = req.user.sub || req.user.id;
-        // Don't allow changing role through this endpoint
-        const { role, status, email, ...allowedData } = data;
-        return this.usersService.update(userId, allowedData);
     }
 }

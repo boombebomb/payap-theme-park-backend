@@ -18,4 +18,9 @@ export class AdminController {
   getRecentBookings(@Query('limit') limit: number) {
     return this.adminService.getRecentBookings(limit || 5);
   }
+
+  @Get('bookings')
+  getAllBookings() {
+    return this.adminService.getAllBookings();
+  }
 }

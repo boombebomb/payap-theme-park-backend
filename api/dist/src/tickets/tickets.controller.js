@@ -15,7 +15,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.TicketsController = void 0;
 const common_1 = require("@nestjs/common");
 const tickets_service_1 = require("./tickets.service");
-const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
+const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
 let TicketsController = class TicketsController {
     ticketsService;
     constructor(ticketsService) {
@@ -29,10 +29,28 @@ let TicketsController = class TicketsController {
     }
     async verifyTicket(body, req) {
         const staffId = req.user.id;
-        if (!body.qrToken)
-            throw new common_1.BadRequestException('Missing qrToken');
-        const result = await this.ticketsService.verifyTicket(body.qrToken, staffId);
+        const qrToken = body.qrToken || body.qrCode;
+        if (!qrToken)
+            throw new common_1.BadRequestException('Missing qrToken or qrCode');
+        const result = await this.ticketsService.verifyTicket(qrToken, staffId);
         return { success: true, data: result };
+    }
+    async validateTicket(body, req) {
+        const staffId = req.user.id;
+        const qrToken = body.qrToken || body.qrCode;
+        if (!qrToken)
+            throw new common_1.BadRequestException('Missing qrToken or qrCode');
+        const result = await this.ticketsService.verifyTicket(qrToken, staffId);
+        return { success: true, data: result };
+    }
+    async getTicketTypes() {
+        const types = await this.ticketsService.getTicketTypes();
+        return { success: true, data: types };
+    }
+    async getMyTickets(req) {
+        const userId = req.user.id;
+        const tickets = await this.ticketsService.getMyTickets(userId);
+        return { success: true, data: tickets };
     }
 };
 exports.TicketsController = TicketsController;
@@ -52,6 +70,29 @@ __decorate([
     __metadata("design:paramtypes", [Object, Object]),
     __metadata("design:returntype", Promise)
 ], TicketsController.prototype, "verifyTicket", null);
+__decorate([
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    (0, common_1.Post)('validate'),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", Promise)
+], TicketsController.prototype, "validateTicket", null);
+__decorate([
+    (0, common_1.Get)('types'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], TicketsController.prototype, "getTicketTypes", null);
+__decorate([
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    (0, common_1.Get)('my-tickets'),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], TicketsController.prototype, "getMyTickets", null);
 exports.TicketsController = TicketsController = __decorate([
     (0, common_1.Controller)('tickets'),
     __metadata("design:paramtypes", [tickets_service_1.TicketsService])

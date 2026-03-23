@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Req, UseGuards, BadRequestException, Get } from '@nestjs/common';
+import { Controller, Post, Body, Req, UseGuards, BadRequestException, Get, Param } from '@nestjs/common';
 import { BookingService } from './booking.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
@@ -66,5 +66,12 @@ export class BookingController {
         const userId = req.user.id;
         const bookings = await this.bookingService.getBookingHistory(userId);
         return { success: true, data: bookings };
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Get(':id')
+    async getDetail(@Param('id') id: string, @Req() req: any) {
+        const booking = await this.bookingService.getBookingById(id);
+        return { success: true, data: booking };
     }
 }

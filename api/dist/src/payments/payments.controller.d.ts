@@ -8,4 +8,26 @@ export declare class PaymentsController {
         success: boolean;
         message: string;
     }>;
+    verifyPayment(body: any): Promise<{
+        success: boolean;
+        data: {
+            status: string;
+            chargeId: string;
+            bookingId?: undefined;
+            amount?: undefined;
+            currency?: undefined;
+        } | {
+            status: string | null;
+            chargeId: string;
+            bookingId: string;
+            amount?: undefined;
+            currency?: undefined;
+        } | {
+            status: any;
+            chargeId: any;
+            amount: number;
+            currency: any;
+            bookingId?: undefined;
+        };
+    }>;
 }

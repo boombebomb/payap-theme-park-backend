@@ -12,4 +12,11 @@ export declare class AdminService {
         status: string;
         total: number;
     }[];
+    getAllBookings(): {
+        id: string;
+        customerName: string;
+        date: string;
+        status: string;
+        total: number;
+    }[];
 }

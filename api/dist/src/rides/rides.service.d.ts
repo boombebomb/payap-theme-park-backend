@@ -22,8 +22,8 @@ export declare class RidesService {
             status: string | null;
             created_at: Date | null;
             updated_at: Date | null;
-            ride_id: string;
             start_time: Date;
+            ride_id: string;
             end_time: Date;
             reserved_seats: number | null;
         }[];
@@ -60,8 +60,8 @@ export declare class RidesService {
             status: string | null;
             created_at: Date | null;
             updated_at: Date | null;
-            ride_id: string;
             start_time: Date;
+            ride_id: string;
             end_time: Date;
             reserved_seats: number | null;
         }[];
@@ -83,8 +83,8 @@ export declare class RidesService {
         status: string | null;
         created_at: Date | null;
         updated_at: Date | null;
-        ride_id: string;
         start_time: Date;
+        ride_id: string;
         end_time: Date;
         reserved_seats: number | null;
     }[]>;
@@ -96,8 +96,8 @@ export declare class RidesService {
         status: string | null;
         created_at: Date | null;
         updated_at: Date | null;
-        ride_id: string;
         start_time: Date;
+        ride_id: string;
         end_time: Date;
         reserved_seats: number | null;
     }>;

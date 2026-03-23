@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Headers, BadRequestException, Req } from '@nestjs/common';
+import { Controller, Post, Get, Body, Headers, BadRequestException, Req, Query } from '@nestjs/common';
 import type { RawBodyRequest } from '@nestjs/common';
 import { PaymentsService } from './payments.service';
 import * as crypto from 'crypto';
@@ -50,5 +50,15 @@ export class PaymentsController {
         }
 
         return { success: true, message: 'Payment confirmed and ticket generated' };
+    }
+
+    // POST /payments/verify — ตรวจสอบสถานะ charge จาก Omise
+    @Post('verify')
+    async verifyPayment(@Body() body: any) {
+        if (!body.chargeId) {
+            throw new BadRequestException('Missing chargeId');
+        }
+        const result = await this.paymentsService.verifyCharge(body.chargeId);
+        return { success: true, data: result };
     }
 }

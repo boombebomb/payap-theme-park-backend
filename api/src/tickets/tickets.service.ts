@@ -138,4 +138,24 @@ export class TicketsService {
             },
         });
     }
+
+    // ดึงประเภทตั๋วทั้งหมด (ticket types)
+    async getTicketTypes() {
+        return this.prisma.ticketType.findMany({
+            orderBy: { price: 'asc' },
+        });
+    }
+
+    // ดึงตั๋วของผู้ใช้ปัจจุบัน
+    async getMyTickets(userId: string) {
+        return this.prisma.booking.findMany({
+            where: { user_id: userId },
+            include: {
+                booking_items: {
+                    include: { ticket_type: true },
+                },
+            },
+            orderBy: { created_at: 'desc' },
+        });
+    }
 }

@@ -88,6 +88,13 @@ let PaymentsController = class PaymentsController {
         }
         return { success: true, message: 'Payment confirmed and ticket generated' };
     }
+    async verifyPayment(body) {
+        if (!body.chargeId) {
+            throw new common_1.BadRequestException('Missing chargeId');
+        }
+        const result = await this.paymentsService.verifyCharge(body.chargeId);
+        return { success: true, data: result };
+    }
 };
 exports.PaymentsController = PaymentsController;
 __decorate([
@@ -99,6 +106,13 @@ __decorate([
     __metadata("design:paramtypes", [Object, Object, String]),
     __metadata("design:returntype", Promise)
 ], PaymentsController.prototype, "paymentWebhook", null);
+__decorate([
+    (0, common_1.Post)('verify'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], PaymentsController.prototype, "verifyPayment", null);
 exports.PaymentsController = PaymentsController = __decorate([
     (0, common_1.Controller)('payments'),
     __metadata("design:paramtypes", [payments_service_1.PaymentsService])
